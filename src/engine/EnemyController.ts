@@ -20,12 +20,18 @@ export class EnemyController {
   private enemies: Enemy[] = [];
   private spawnQueue: EnemyConfig[] = [];
   private spawnTimer = 0;
-  private spawnInterval = 3;
+  private spawnInterval = 1.0;
   private canvasH = 0;
   private spawnX = 0;
 
   init(configs: EnemyConfig[], canvasW: number, canvasH: number): void {
-    this.spawnQueue = [...configs];
+    // Expand each config by its count field so we spawn the right number of enemies
+    this.spawnQueue = [];
+    for (const config of configs) {
+      for (let i = 0; i < config.count; i++) {
+        this.spawnQueue.push({ ...config });
+      }
+    }
     this.enemies = [];
     this.spawnTimer = 0;
     this.canvasH = canvasH;
