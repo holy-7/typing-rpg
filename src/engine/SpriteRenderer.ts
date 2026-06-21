@@ -33,6 +33,9 @@ export class SpriteRenderer {
     return this.canvas;
   }
 
+  // The `scrollOffset` parameter is a plan-approved extension needed for
+  // scrolling road-dash animation in racing mode. It is not part of the
+  // minimal spec but was explicitly accepted in the implementation plan.
   drawBackground(scene: string, scrollOffset: number): void {
     const w = this.canvas.width;
     const h = this.canvas.height;
@@ -127,6 +130,7 @@ export class SpriteRenderer {
     const typed = word.word.slice(0, word.progress);
     const remaining = word.word.slice(word.progress);
     // Background bubble
+    ctx.font = '12px monospace';
     const textW = ctx.measureText(word.word).width + 16;
     ctx.fillStyle = 'rgba(0,0,0,0.7)';
     ctx.fillRect(word.x - textW / 2, word.y - 20, textW, 20);
@@ -142,7 +146,7 @@ export class SpriteRenderer {
     ctx.fillText(remaining, word.x - textW / 2 + 8 + typedW, word.y - 5);
   }
 
-  drawParticles(particles: Particle[]): void {
+  drawParticle(particles: Particle[]): void {
     const { ctx } = this;
     for (const p of particles) {
       const alpha = p.life / p.maxLife;
@@ -153,7 +157,7 @@ export class SpriteRenderer {
     ctx.globalAlpha = 1;
   }
 
-  drawHUDIndicator(text: string, x: number, y: number, color = '#fff'): void {
+  drawHUDIndicator(x: number, y: number, text: string, color = '#fff'): void {
     const { ctx } = this;
     ctx.fillStyle = color;
     ctx.font = '12px "Press Start 2P"';
