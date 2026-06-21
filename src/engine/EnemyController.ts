@@ -17,7 +17,6 @@ export class EnemyController {
   private spawnQueue: EnemyConfig[] = [];
   private spawnTimer = 0;
   private spawnInterval = 3;
-  private canvasW = 0;
   private canvasH = 0;
   private spawnX = 0;
 
@@ -25,7 +24,6 @@ export class EnemyController {
     this.spawnQueue = [...configs];
     this.enemies = [];
     this.spawnTimer = 0;
-    this.canvasW = canvasW;
     this.canvasH = canvasH;
     this.spawnX = canvasW;
   }

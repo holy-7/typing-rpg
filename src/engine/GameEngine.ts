@@ -8,7 +8,7 @@ import { ParticleSystem } from './ParticleSystem';
 import { CollisionDetector } from './CollisionDetector';
 import { calculateWPM, calculateAccuracy, calculateStars, calculateScore } from '../utils/wpmCalculator';
 import type {
-  LevelDef, GameStats, ActiveWord, Player, EngineEvent, EngineCommand,
+  LevelDef, GameStats, Player, EngineCommand,
 } from '../types';
 
 export class GameEngine {
@@ -22,7 +22,6 @@ export class GameEngine {
   private loop!: GameLoop;
   private player!: Player;
   private level!: LevelDef;
-  private wordBank: string[] = [];
   private paused = false;
   private ended = false;
 
@@ -34,15 +33,10 @@ export class GameEngine {
 
   private elapsedTime = 0;
   private wordTimer = 0;
-  private canvasW = 0;
-  private canvasH = 0;
 
   init(canvas: HTMLCanvasElement, level: LevelDef, wordBank: string[]): void {
     this.level = level;
-    this.wordBank = wordBank;
     this.renderer.init(canvas);
-    this.canvasW = canvas.width;
-    this.canvasH = canvas.height;
     this.wordMgr = new WordManager(wordBank);
     this.paused = false;
     this.ended = false;
