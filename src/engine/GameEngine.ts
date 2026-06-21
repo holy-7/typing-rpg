@@ -213,6 +213,12 @@ export class GameEngine {
       if (enemy.defeated || enemy.reachedPlayer) continue;
       if (CollisionDetector.reachedLine(enemy, this.player.x + this.player.width)) {
         enemy.reachedPlayer = true;
+        // Clean up active word so it doesn't linger on the HUD
+        if (enemy.activeWordId) {
+          this.wordMgr.deactivateWord(enemy.activeWordId);
+          this.bus.emit('word:wrong', { word: '', input: '' });
+          enemy.activeWordId = null;
+        }
         this.player.health--;
         this.particles.emit(this.player.x + 20, this.player.y + 28, {
           count: 8, color: '#e74c3c', speed: 60, life: 0.4, size: 3,
