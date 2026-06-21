@@ -1,0 +1,21 @@
+[
+  "swift", "blaze", "stone", "crown", "flame", "storm", "frost", "thief", "knight", "dragon",
+  "magic", "spell", "curse", "bless", "charm", "ghost", "demon", "angel", "giant", "dwarf",
+  "blade", "spear", "staff", "armor", "cloak", "boots", "glove", "chain", "plate", "scale",
+  "ocean", "river", "cloud", "earth", "flame", "light", "night", "dawn", "dusk", "realm",
+  "brave", "mighty","swift", "cunning","fierce","gentle","noble", "cruel","kindle","bright",
+  "slash", "crush", "smash", "block", "dodge", "parry", "thrust","charge","retreat","defend",
+  "raven", "eagle", "viper", "hydra", "phoenix","griffin","wyvern","basilisk","gorgon","troll",
+  "saber", "lance", "mace", "flail", "knife", "arrow", "cross", "shield","helmet","greave",
+  "never", "again", "alone", "above", "below", "under", "behind","beyond","around","within",
+  "hunt", "track", "chase", "catch", "evade", "escape","pursue","ambush","strike","vanish",
+  "anvil", "forge", "altar", "tower", "castle","dungeon","tavern","market","shrine","portal",
+  "crisp", "frost", "spire", "glade", "grove", "thorn", "bloom", "petal", "coral", "pearl",
+  "amber", "jade", "onyx", "ruby", "topaz", "beryl", "agate", "lapis", "jasper", "quartz",
+  "haste", "vigor", "focus", "guard", "valor", "mercy", "wrath", "pride", "greed", "sloth",
+  "alpha", "bravo", "delta", "gamma", "omega", "sigma", "theta", "kappa", "lambda","nexus",
+  "array", "batch", "cache", "debug", "event", "fetch", "graph", "hash", "index", "joker",
+  "laser", "macro", "patch","query", "relay", "scope", "token","unset", "viral", "watch",
+  "adapt", "build", "craft", "deploy","embed", "flip", "grasp","hoist", "ignite","judge",
+  "cliff", "fjord", "glen", "heath", "knoll", "marsh","plain","ridge","slope","tract"
+]
