@@ -8,7 +8,6 @@ function uid(): string {
 export class WordManager {
   private words: ActiveWord[] = [];
   private wordBank: string[];
-  private lastBuffer = '';
 
   constructor(wordBank: string[]) {
     this.wordBank = wordBank;
@@ -38,23 +37,19 @@ export class WordManager {
   }
 
   processInput(buffer: string): { matched: ActiveWord | null; wrong: boolean } {
-    // Find the active word whose prefix matches the buffer
+    // First pass: check for full match
     for (const w of this.words) {
       if (buffer === w.word) {
-        // Full match
         this.words = this.words.filter((a) => a.id !== w.id);
         return { matched: w, wrong: false };
       }
+    }
+    // Second pass: check for partial prefix match
+    for (const w of this.words) {
       if (w.word.startsWith(buffer)) {
-        // Partial match - update progress
         w.progress = buffer.length;
         return { matched: null, wrong: false };
       }
-    }
-    // Check if buffer is a prefix of ANY active word
-    const anyMatch = this.words.some((w) => w.word.startsWith(buffer));
-    if (anyMatch) {
-      return { matched: null, wrong: false };
     }
     return { matched: null, wrong: true };
   }
@@ -64,7 +59,7 @@ export class WordManager {
   }
 
   getActiveWords(): ActiveWord[] {
-    return this.words;
+    return [...this.words];
   }
 
   updatePosition(id: string, x: number, y: number): void {
