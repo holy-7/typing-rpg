@@ -1,0 +1,96 @@
+.container {
+  padding: 24px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.title {
+  font-size: 20px;
+  color: var(--color-gold);
+  margin-bottom: 30px;
+}
+
+.settingGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 350px;
+}
+
+.settingRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.label {
+  font-size: 10px;
+  color: var(--color-text);
+  min-width: 140px;
+}
+
+.value {
+  font-size: 10px;
+  color: #888;
+  min-width: 40px;
+  text-align: right;
+}
+
+.slider {
+  flex: 1;
+  accent-color: var(--color-primary);
+}
+
+.toggle {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  padding: 6px 16px;
+  background: var(--color-surface);
+  border: 2px solid #555;
+  color: #888;
+  cursor: pointer;
+}
+
+.toggleOn {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.dangerZone {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid #333;
+}
+
+.dangerBtn {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  padding: 10px 20px;
+  background: transparent;
+  border: 1px solid #e74c3c;
+  color: #e74c3c;
+  cursor: pointer;
+}
+
+.dangerBtn:hover {
+  background: #e74c3c;
+  color: #fff;
+}
+
+.backBtn {
+  margin-top: 30px;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  padding: 8px 20px;
+  background: transparent;
+  border: 1px solid #555;
+  color: #888;
+  cursor: pointer;
+}
+
+.backBtn:hover {
+  color: #fff;
+  border-color: #fff;
+}

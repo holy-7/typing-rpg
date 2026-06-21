@@ -1,14 +1,19 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { MainMenu } from './components/MainMenu/MainMenu';
+import { LevelSelect } from './components/LevelSelect/LevelSelect';
+import { GameScreen } from './components/GameScreen/GameScreen';
+import { Stats } from './components/Stats/Stats';
+import { Settings } from './components/Settings/Settings';
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<div>Main Menu</div>} />
-        <Route path="/select" element={<div>Level Select</div>} />
-        <Route path="/game/:levelId" element={<div>Game</div>} />
-        <Route path="/stats" element={<div>Stats</div>} />
-        <Route path="/settings" element={<div>Settings</div>} />
+        <Route path="/" element={<MainMenu />} />
+        <Route path="/select" element={<LevelSelect />} />
+        <Route path="/game/:levelId" element={<GameScreen />} />
+        <Route path="/stats" element={<Stats />} />
+        <Route path="/settings" element={<Settings />} />
       </Routes>
     </BrowserRouter>
   );
