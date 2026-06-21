@@ -120,7 +120,7 @@ export class GameEngine {
         // Word completed — fire skill projectile!
         this.bus.emit('word:wrong', { word: '', input: '' }); // clear HUD active word
         const enemy = this.enemies.getEnemies().find((e) => e.activeWordId === result.matched!.id);
-        if (enemy) {
+        if (enemy && !enemy.defeated) {
           enemy.activeWordId = null;
           this.stats.wordsTyped++;
           this.stats.combo++;
@@ -144,6 +144,7 @@ export class GameEngine {
           this.player.state = 'attacking';
           this.player.stateTimer = def.attackPoseDuration;
         }
+        // Always count keystrokes even if enemy already dead (orphaned word cleanup)
         this.stats.correctKeystrokes += result.matched.word.length;
         this.stats.totalKeystrokes += result.matched.word.length;
         this.input.clearBuffer();
@@ -178,7 +179,11 @@ export class GameEngine {
 
     if (this.wordTimer >= wordInterval && activeWords.length < this.level.settings.maxActiveWords) {
       this.wordTimer = 0;
-      const needsWord = enemies.find((e) => !e.defeated && !e.reachedPlayer && e.activeWordId === null);
+      // Find enemy that needs a word AND is not already targeted by a projectile
+      const targetedIds = new Set(this.projectiles.getProjectiles().map((p) => p.targetEnemyId));
+      const needsWord = enemies.find(
+        (e) => !e.defeated && !e.reachedPlayer && e.activeWordId === null && !targetedIds.has(e.id),
+      );
       if (needsWord) {
         const word = this.wordMgr.pickWord(
           this.level.settings.wordMinLen,
@@ -234,7 +239,12 @@ export class GameEngine {
         { x: p.x - p.width / 2, y: p.y - p.height / 2, width: p.width, height: p.height },
         { x: target.x, y: target.y, width: target.width, height: target.height },
       )) {
-        // Hit! Apply damage
+        // Hit! Clean up any active word BEFORE applying damage
+        if (target.activeWordId) {
+          this.wordMgr.deactivateWord(target.activeWordId);
+          target.activeWordId = null;
+        }
+        // Apply damage
         const damaged = this.enemies.damageEnemy(target.id, p.damage);
         if (damaged?.defeated) {
           this.particles.emit(target.x + target.width / 2, target.y + target.height / 2, {
