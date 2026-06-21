@@ -2,6 +2,7 @@ import { useRef, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGameStore } from '../../stores/gameStore';
 import { useGameEngine } from '../../hooks/useGameEngine';
+import { useT } from '../../i18n/LanguageContext';
 import { HUD } from '../HUD/HUD';
 import { PauseOverlay } from '../Overlays/PauseOverlay';
 import { LevelCompleteOverlay } from '../Overlays/LevelCompleteOverlay';
@@ -21,6 +22,7 @@ function getNextLevelId(currentId: string): string | null {
 export function GameScreen() {
   const { levelId } = useParams<{ levelId: string }>();
   const navigate = useNavigate();
+  const { t } = useT();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const phase = useGameStore((s) => s.phase);
   const stats = useGameStore((s) => s.stats);
@@ -105,7 +107,7 @@ export function GameScreen() {
       )}
       {phase === 'fail' && endData && (
         <LevelFailOverlay
-          reason={endData.reason ?? 'Failed'}
+          reason={endData.reason ?? t('failed')}
           onRetry={() => { quitGame(); setTimeout(() => startGame(), 50); }}
           onQuit={() => { quitGame(); navigate('/select'); }}
         />

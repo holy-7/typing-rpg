@@ -1,3 +1,4 @@
+import { useT } from '../../i18n/LanguageContext';
 import styles from './HUD.module.css';
 
 interface HUDProps {
@@ -13,6 +14,8 @@ interface HUDProps {
 }
 
 export function HUD({ health, maxHealth, wpm, combo, score, activeWord }: HUDProps) {
+  const { t } = useT();
+
   return (
     <div className={styles.hud}>
       <div className={styles.topBar}>
@@ -24,13 +27,13 @@ export function HUD({ health, maxHealth, wpm, combo, score, activeWord }: HUDPro
           ))}
         </div>
         <div className={styles.stats}>
-          <span className={styles.wpm}>WPM {wpm}</span>
+          <span className={styles.wpm}>{t('hud.wpm')} {wpm}</span>
           <span className={styles.score}>⭐{score}</span>
         </div>
       </div>
       {combo > 1 && (
         <div className={styles.combo}>
-          COMBO x{combo}! 🔥
+          {t('hud.combo')} x{combo}! 🔥
         </div>
       )}
       {activeWord && (

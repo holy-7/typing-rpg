@@ -288,11 +288,11 @@ export class GameEngine {
 
     // 10. Check win/lose
     if (this.player.health <= 0) {
-      this.endGame(false, 'Health depleted!');
+      this.endGame(false, 'fail.health');
       return;
     }
     if (this.elapsedTime >= this.level.settings.timeLimit) {
-      this.endGame(false, 'Time ran out!');
+      this.endGame(false, 'fail.time');
       return;
     }
     // Win condition check by mode

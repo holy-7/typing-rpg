@@ -1,0 +1,15 @@
+- generic [ref=e3]:
+  - heading "设置" [level=1] [ref=e4]
+  - generic [ref=e5]:
+    - generic [ref=e6]:
+      - generic [ref=e7]: 音量
+      - slider [ref=e8]: "70"
+      - generic [ref=e9]: 70%
+    - generic [ref=e10]:
+      - generic [ref=e11]: 显示键盘
+      - button "开" [ref=e12] [cursor=pointer]
+    - generic [ref=e13]:
+      - generic [ref=e14]: 语言
+      - button "中文" [ref=e15] [cursor=pointer]
+  - button "重置进度" [ref=e17] [cursor=pointer]
+  - button "← 返回" [ref=e18] [cursor=pointer]
