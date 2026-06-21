@@ -14,7 +14,7 @@ import type {
 export class GameEngine {
   // Sub-modules
   bus = new EventBus();
-  input = new InputHandler(this.bus);
+  input = new InputHandler();
   renderer = new SpriteRenderer();
   wordMgr!: WordManager;
   enemies = new EnemyController();
@@ -70,8 +70,11 @@ export class GameEngine {
       const result = this.wordMgr.processInput(buffer);
       if (result.matched) {
         // Word completed!
+        this.bus.emit('word:wrong', { word: '', input: '' }); // clear HUD active word
         const enemy = this.enemies.getEnemies().find((e) => e.activeWordId === result.matched!.id);
         if (enemy) {
+          // Reset activeWordId so enemy can receive a new word
+          enemy.activeWordId = null;
           this.stats.wordsTyped++;
           this.stats.combo++;
           if (this.stats.combo > this.stats.maxCombo) {
@@ -101,7 +104,15 @@ export class GameEngine {
         this.stats.totalKeystrokes += buffer.length;
         this.input.clearBuffer();
       } else {
-        // Partial match -- keep buffer
+        // Partial match -- emit updated progress to UI
+        const partialWord = this.wordMgr.getActiveWords().find((w) => w.progress > 0);
+        if (partialWord) {
+          this.bus.emit('word:active', {
+            word: partialWord.word,
+            progress: partialWord.progress,
+            targetId: partialWord.targetId,
+          });
+        }
       }
     }
 
@@ -196,9 +207,20 @@ export class GameEngine {
       this.endGame(false, 'Time ran out!');
       return;
     }
-    if (this.enemies.allDefeated()) {
-      this.endGame(true, '');
-      return;
+    // Win condition check by mode
+    const wcType = this.level.settings.winCondition.type;
+    if (
+      wcType === 'defeatAll' ||
+      wcType === 'catchThief' ||
+      wcType === 'reachDistance' ||
+      wcType === 'survive'
+    ) {
+      // All modes currently use allDefeated() as the win trigger.
+      // reachDistance / survive will later track distance or timer separately.
+      if (this.enemies.allDefeated()) {
+        this.endGame(true, '');
+        return;
+      }
     }
   }
 
@@ -231,7 +253,10 @@ export class GameEngine {
         this.resume();
         break;
       case 'game:restart':
-        // Handled by the consumer (React layer) via level:fail / level:complete events
+        // INTENTIONALLY A NO-OP: restart is handled entirely by the React consumer layer.
+        // When the player taps "Retry", GameScreen calls quitGame() then startGame(),
+        // which destroys the old engine instance and creates a fresh one.
+        // This prevents double-initialization and ensures clean state on restart.
         break;
       case 'game:quit':
         this.destroy();

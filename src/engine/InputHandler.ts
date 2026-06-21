@@ -1,15 +1,8 @@
-import { EventBus } from './EventBus';
-
 const VALID_KEYS = /^[a-zA-Z]$/;
 
 export class InputHandler {
   private buffer = '';
-  private bus: EventBus;
   private onKeyDown: ((e: KeyboardEvent) => void) | null = null;
-
-  constructor(bus: EventBus) {
-    this.bus = bus;
-  }
 
   attach(): void {
     if (this.onKeyDown) return; // already attached
@@ -18,9 +11,8 @@ export class InputHandler {
         this.buffer += e.key.toLowerCase();
       } else if (e.key === 'Backspace') {
         this.buffer = this.buffer.slice(0, -1);
-      } else if (e.key === 'Escape') {
-        this.bus.emit('game:pause');
       }
+      // Escape key handled by GameScreen React component for pause/resume toggle
     };
     document.addEventListener('keydown', this.onKeyDown);
   }

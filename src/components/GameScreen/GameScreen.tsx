@@ -24,6 +24,9 @@ export function GameScreen() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const phase = useGameStore((s) => s.phase);
   const stats = useGameStore((s) => s.stats);
+  const health = useGameStore((s) => s.health);
+  const maxHealth = useGameStore((s) => s.maxHealth);
+  const activeWord = useGameStore((s) => s.activeWord);
   const endData = useGameStore((s) => s.endData);
   const setCurrentLevel = useGameStore((s) => s.setCurrentLevel);
 
@@ -73,13 +76,14 @@ export function GameScreen() {
       />
       {phase === 'playing' && (
         <HUD
-          health={stats.combo >= 0 ? 5 : 5}
-          maxHealth={5}
+          health={health}
+          maxHealth={maxHealth}
           wpm={stats.wpm}
           combo={stats.combo}
           score={stats.score}
           progress={0}
           progressMax={0}
+          activeWord={activeWord}
         />
       )}
       {phase === 'paused' && (

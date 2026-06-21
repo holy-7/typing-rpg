@@ -9,9 +9,10 @@ interface HUDProps {
   score: number;
   progress: number;
   progressMax: number;
+  activeWord?: { word: string; progress: number; targetId: string } | null;
 }
 
-export function HUD({ health, maxHealth, wpm, combo, score }: HUDProps) {
+export function HUD({ health, maxHealth, wpm, combo, score, activeWord }: HUDProps) {
   return (
     <div className={styles.hud}>
       <div className={styles.topBar}>
@@ -30,6 +31,14 @@ export function HUD({ health, maxHealth, wpm, combo, score }: HUDProps) {
       {combo > 1 && (
         <div className={styles.combo}>
           COMBO x{combo}! 🔥
+        </div>
+      )}
+      {activeWord && (
+        <div className={styles.inputHint}>
+          <span className={styles.prompt}>{'>'} </span>
+          <span className={styles.typed}>{activeWord.word.slice(0, activeWord.progress)}</span>
+          <span className={styles.remaining}>{activeWord.word.slice(activeWord.progress)}</span>
+          <span className={styles.cursor}>_</span>
         </div>
       )}
     </div>

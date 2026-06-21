@@ -10,6 +10,10 @@ const ENEMY_DEFS: Record<string, Omit<Enemy, 'id' | 'activeWordId' | 'defeated' 
   goblin: { type: 'goblin', hp: 2, maxHp: 2, x: 0, y: 0, speed: 30, width: 28, height: 32 },
   boss_troll: { type: 'boss_troll', hp: 5, maxHp: 5, x: 0, y: 0, speed: 20, width: 48, height: 56 },
   bat: { type: 'bat', hp: 1, maxHp: 1, x: 0, y: 0, speed: 60, width: 20, height: 16 },
+  thief: { type: 'thief', hp: 3, maxHp: 3, x: 0, y: 0, speed: 35, width: 28, height: 32 },
+  rock: { type: 'rock', hp: 1, maxHp: 1, x: 0, y: 0, speed: 40, width: 24, height: 24 },
+  cactus: { type: 'cactus', hp: 1, maxHp: 1, x: 0, y: 0, speed: 30, width: 20, height: 28 },
+  opponent_car: { type: 'opponent_car', hp: 3, maxHp: 3, x: 0, y: 0, speed: 50, width: 48, height: 24 },
 };
 
 export class EnemyController {
@@ -77,6 +81,7 @@ export class EnemyController {
     if (enemy.hp <= 0) {
       enemy.hp = 0;
       enemy.defeated = true;
+      enemy.activeWordId = null;
     }
     return enemy;
   }

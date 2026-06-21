@@ -20,6 +20,8 @@ export function useGameEngine(
   const engineRef = useRef<GameEngine | null>(null);
   const setPhase = useGameStore((s) => s.setPhase);
   const updateStats = useGameStore((s) => s.updateStats);
+  const setHealth = useGameStore((s) => s.setHealth);
+  const setActiveWord = useGameStore((s) => s.setActiveWord);
   const setEndData = useGameStore((s) => s.setEndData);
   const updateLevelResult = useProgressStore((s) => s.updateLevelResult);
 
@@ -28,17 +30,28 @@ export function useGameEngine(
       case 'stats:update':
         updateStats(event.data as GameStats);
         break;
+      case 'health:change':
+        setHealth(event.data.current, event.data.max);
+        break;
+      case 'word:active':
+        setActiveWord(event.data as { word: string; progress: number; targetId: string });
+        break;
+      case 'word:wrong':
+        setActiveWord(null);
+        break;
       case 'level:complete':
+        setActiveWord(null);
         setEndData(event.data);
         updateLevelResult(level.id, event.data);
         setPhase('complete');
         break;
       case 'level:fail':
+        setActiveWord(null);
         setEndData({ ...event.data, wpm: 0, accuracy: 0, stars: 0, score: 0, time: 0 });
         setPhase('fail');
         break;
     }
-  }, [level.id, setPhase, updateStats, setEndData, updateLevelResult]);
+  }, [level.id, setPhase, updateStats, setHealth, setActiveWord, setEndData, updateLevelResult]);
 
   const startGame = useCallback(async () => {
     const canvas = canvasRef.current;
@@ -49,6 +62,9 @@ export function useGameEngine(
     const engine = new GameEngine();
     engine.init(canvas, level, wordBank);
     engine.bus.on('stats:update', (d) => handleEvent({ type: 'stats:update', data: d }));
+    engine.bus.on('health:change', (d) => handleEvent({ type: 'health:change', data: d }));
+    engine.bus.on('word:active', (d) => handleEvent({ type: 'word:active', data: d }));
+    engine.bus.on('word:wrong', (d) => handleEvent({ type: 'word:wrong', data: d }));
     engine.bus.on('level:complete', (d) => handleEvent({ type: 'level:complete', data: d }));
     engine.bus.on('level:fail', (d) => handleEvent({ type: 'level:fail', data: d }));
     engine.bus.on('game:pause', () => setPhase('paused'));
