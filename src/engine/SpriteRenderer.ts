@@ -74,80 +74,146 @@ export class SpriteRenderer {
     const px = player.x;
     const py = player.y;
 
-    // Color timer blink when hurt (150ms cycle)
-    const timerBlink = Math.floor(Date.now() / 150) % 2 === 0;
-    const timerColor = player.state === 'hurt' && timerBlink ? '#FF0000'
-      : player.state === 'boosting' ? '#00FFFF'
-      : '#00BFFF';
-
-    // Define Ultraman pixel blocks: {rx, ry, rw, rh, color} relative to (px, py)
-    const S = '#E8E8E8'; // Silver
-    const R = '#E83020'; // Red
-    const Y = '#FFD700'; // Yellow eyes
-    const B = '#111111'; // Black (outline/pupil)
-
-    // Build block list
+    // Colors
+    const SK = '#F5D0A9'; // skin
+    const HK = '#1A1A2E'; // hair black
+    const GD = '#FFD700'; // gold
+    const CR = '#E83020'; // cinnabar red
+    const BL = '#2B4C7E'; // 青黛蓝 robe
+    const B2 = '#3A5F9A'; // lighter blue (robe highlight)
+    const C2 = '#A93226'; // darker cape
+    const PK = '#F5E6CA'; // parchment (cape inner)
+    const WT = '#FDFEFE'; // white
+    const BK = '#111111'; // black
+    const JY = '#7CCD7C'; // jade green
+    const BN = '#2C1810'; // boot brown
     const blocks: { rx: number; ry: number; rw: number; rh: number; color: string }[] = [];
 
-    // -- HEAD CREST (silver fin) --
-    blocks.push({ rx: 16, ry: 0, rw: 8, rh: 3, color: S });
-    blocks.push({ rx: 14, ry: 3, rw: 12, rh: 2, color: S });
+    // ── CAPE (behind body, wider) ──
+    // Cape upper — from shoulders, wider than body
+    blocks.push({ rx: 4, ry: 18, rw: 32, rh: 3, color: C2 });
+    blocks.push({ rx: 2, ry: 21, rw: 36, rh: 3, color: CR });
+    blocks.push({ rx: 0, ry: 24, rw: 40, rh: 3, color: CR });
+    blocks.push({ rx: 1, ry: 27, rw: 38, rh: 3, color: C2 });
+    // Cape mid — flowing wider, layered blocks for drape effect
+    blocks.push({ rx: 0, ry: 30, rw: 40, rh: 2, color: CR });
+    blocks.push({ rx: 2, ry: 32, rw: 36, rh: 2, color: C2 });
+    blocks.push({ rx: 0, ry: 34, rw: 40, rh: 2, color: CR });
+    blocks.push({ rx: 1, ry: 36, rw: 38, rh: 2, color: C2 });
+    // Cape lower — widest at bottom, flowing
+    blocks.push({ rx: 0, ry: 38, rw: 40, rh: 2, color: CR });
+    blocks.push({ rx: 1, ry: 40, rw: 38, rh: 2, color: C2 });
+    // Cape inner lining (parchment) visible at bottom edge
+    blocks.push({ rx: 4, ry: 42, rw: 32, rh: 2, color: PK });
+    // Cape tips
+    blocks.push({ rx: 2, ry: 44, rw: 12, rh: 2, color: CR });
+    blocks.push({ rx: 26, ry: 44, rw: 12, rh: 2, color: CR });
 
-    // -- HEAD --
-    blocks.push({ rx: 12, ry: 5, rw: 4, rh: 8, color: S });  // left silver
-    blocks.push({ rx: 24, ry: 5, rw: 4, rh: 8, color: S });  // right silver
-    blocks.push({ rx: 16, ry: 5, rw: 8, rh: 8, color: R });  // center red
+    // ── HAIR flowing behind ──
+    blocks.push({ rx: 10, ry: 14, rw: 5, rh: 8, color: HK });
+    blocks.push({ rx: 25, ry: 14, rw: 5, rh: 8, color: HK });
 
-    // Eyes (yellow ovals → two rects)
-    blocks.push({ rx: 13, ry: 8, rw: 3, rh: 2, color: Y });  // left eye
-    blocks.push({ rx: 24, ry: 8, rw: 3, rh: 2, color: Y });  // right eye
+    // ── HEAD + FACE ──
+    // Face base
+    blocks.push({ rx: 14, ry: 4, rw: 12, rh: 10, color: SK });
+    // Hair top
+    blocks.push({ rx: 12, ry: 2, rw: 16, rh: 3, color: HK });
+    blocks.push({ rx: 10, ry: 4, rw: 4, rh: 4, color: HK });
+    blocks.push({ rx: 26, ry: 4, rw: 4, rh: 4, color: HK });
+    // Eyes
+    blocks.push({ rx: 16, ry: 7, rw: 3, rh: 2, color: BK });
+    blocks.push({ rx: 21, ry: 7, rw: 3, rh: 2, color: BK });
+    // Cinnabar mark (眉心朱砂)
+    blocks.push({ rx: 19, ry: 5, rw: 2, rh: 2, color: CR });
+    // Eyebrows
+    blocks.push({ rx: 15, ry: 5, rw: 5, rh: 1, color: HK });
+    blocks.push({ rx: 20, ry: 5, rw: 5, rh: 1, color: HK });
 
-    // -- NECK --
-    blocks.push({ rx: 15, ry: 13, rw: 10, rh: 3, color: S });
+    // ── CROWN (金色玉冠) ──
+    blocks.push({ rx: 15, ry: 0, rw: 10, rh: 2, color: GD });  // crown top
+    blocks.push({ rx: 14, ry: 2, rw: 12, rh: 1, color: GD });  // crown base
+    blocks.push({ rx: 17, ry: 0, rw: 2, rh: 3, color: JY });   // jade stud
+    blocks.push({ rx: 21, ry: 0, rw: 2, rh: 3, color: JY });   // jade stud
+    // Crown side fins
+    blocks.push({ rx: 12, ry: 1, rw: 2, rh: 4, color: GD });
+    blocks.push({ rx: 26, ry: 1, rw: 2, rh: 4, color: GD });
 
-    // -- SHOULDERS --
-    blocks.push({ rx: 8, ry: 16, rw: 24, rh: 3, color: S });
+    // ── NECK ──
+    blocks.push({ rx: 16, ry: 14, rw: 8, rh: 2, color: SK });
 
-    // -- UPPER TORSO --
-    blocks.push({ rx: 13, ry: 19, rw: 14, rh: 4, color: R });
-    blocks.push({ rx: 15, ry: 19, rw: 10, rh: 4, color: S });  // silver chest stripe
+    // ── COLLAR (交领) ──
+    blocks.push({ rx: 12, ry: 16, rw: 5, rh: 3, color: BL });  // left collar
+    blocks.push({ rx: 23, ry: 16, rw: 5, rh: 3, color: BL });  // right collar
+    blocks.push({ rx: 17, ry: 16, rw: 6, rh: 2, color: B2 });  // collar inner V
 
-    // Color Timer (round indicator on chest)
-    blocks.push({ rx: 17, ry: 23, rw: 6, rh: 5, color: timerColor });
-    blocks.push({ rx: 18, ry: 24, rw: 4, rh: 3, color: B });  // inner dark
+    // ── SHOULDERS ──
+    blocks.push({ rx: 8, ry: 19, rw: 24, rh: 3, color: BL });
 
-    // -- LOWER TORSO --
-    blocks.push({ rx: 13, ry: 28, rw: 14, rh: 5, color: R });
+    // ── UPPER ROBE (青黛蓝劲装) ──
+    blocks.push({ rx: 11, ry: 22, rw: 18, rh: 5, color: BL });
+    // Gold cloud pattern (cloud-motif pixels)
+    blocks.push({ rx: 12, ry: 22, rw: 4, rh: 2, color: GD });
+    blocks.push({ rx: 24, ry: 22, rw: 4, rh: 2, color: GD });
+    blocks.push({ rx: 14, ry: 25, rw: 3, rh: 2, color: GD });
+    blocks.push({ rx: 23, ry: 25, rw: 3, rh: 2, color: GD });
 
-    // -- BELT --
-    blocks.push({ rx: 12, ry: 33, rw: 16, rh: 2, color: S });
+    // ── CHEST BADGE (鎏金徽章 "拯") ──
+    blocks.push({ rx: 16, ry: 27, rw: 8, rh: 6, color: GD });  // badge outer
+    blocks.push({ rx: 17, ry: 28, rw: 6, rh: 4, color: CR });  // inner red
+    blocks.push({ rx: 19, ry: 29, rw: 2, rh: 2, color: GD });  // hint of "拯"
 
-    // -- LEGS --
-    blocks.push({ rx: 13, ry: 35, rw: 6, rh: 10, color: R });  // left leg
-    blocks.push({ rx: 21, ry: 35, rw: 6, rh: 10, color: R });  // right leg
+    // ── LOWER ROBE ──
+    blocks.push({ rx: 11, ry: 33, rw: 18, rh: 4, color: BL });
+    blocks.push({ rx: 13, ry: 35, rw: 3, rh: 2, color: GD });  // cloud
+    blocks.push({ rx: 24, ry: 35, rw: 3, rh: 2, color: GD });
 
-    // -- BOOTS --
-    blocks.push({ rx: 12, ry: 45, rw: 8, rh: 4, color: S });   // left boot
-    blocks.push({ rx: 20, ry: 45, rw: 8, rh: 4, color: S });   // right boot
+    // ── BELT (宽鎏金玉带) ──
+    blocks.push({ rx: 10, ry: 37, rw: 20, rh: 2, color: GD });  // belt top
+    blocks.push({ rx: 10, ry: 39, rw: 20, rh: 2, color: GD });  // belt bottom
+    // Jade pendant (白玉平安扣)
+    blocks.push({ rx: 17, ry: 41, rw: 6, rh: 3, color: WT });
+    blocks.push({ rx: 18, ry: 42, rw: 4, rh: 1, color: JY });
+    // Gold tassels
+    blocks.push({ rx: 17, ry: 44, rw: 2, rh: 4, color: GD });
+    blocks.push({ rx: 21, ry: 44, rw: 2, rh: 4, color: GD });
 
-    // -- ATTACKING: extended arms (Specium Ray pose) --
+    // ── PANTS (黑色束脚裤) ──
+    blocks.push({ rx: 13, ry: 46, rw: 5, rh: 8, color: BK });
+    blocks.push({ rx: 22, ry: 46, rw: 5, rh: 8, color: BK });
+
+    // ── LEG WRAPS (红色交叉云纹绑带) ──
+    // Left leg wraps
+    blocks.push({ rx: 12, ry: 48, rw: 7, rh: 1, color: CR });
+    blocks.push({ rx: 13, ry: 50, rw: 7, rh: 1, color: CR });
+    blocks.push({ rx: 12, ry: 52, rw: 7, rh: 1, color: CR });
+    // Right leg wraps
+    blocks.push({ rx: 21, ry: 48, rw: 7, rh: 1, color: CR });
+    blocks.push({ rx: 22, ry: 50, rw: 7, rh: 1, color: CR });
+    blocks.push({ rx: 21, ry: 52, rw: 7, rh: 1, color: CR });
+
+    // ── BOOTS ──
+    blocks.push({ rx: 11, ry: 54, rw: 9, rh: 4, color: BN });
+    blocks.push({ rx: 20, ry: 54, rw: 9, rh: 4, color: BN });
+    // Boot soles
+    blocks.push({ rx: 11, ry: 58, rw: 9, rh: 2, color: BK });
+    blocks.push({ rx: 20, ry: 58, rw: 9, rh: 2, color: BK });
+
+    // ── ATTACKING: right hand extends forward, cape flares ──
     if (player.state === 'attacking') {
-      // Left arm braced
-      blocks.push({ rx: 2, ry: 17, rw: 6, rh: 4, color: S });
-      blocks.push({ rx: 0, ry: 14, rw: 3, rh: 7, color: R });
-      // Right arm extended forward (beam pose)
-      blocks.push({ rx: 38, ry: 17, rw: 16, rh: 4, color: S });
-      blocks.push({ rx: 52, ry: 15, rw: 8, rh: 6, color: R });
+      blocks.push({ rx: 36, ry: 22, rw: 12, rh: 3, color: SK });  // arm
+      blocks.push({ rx: 44, ry: 21, rw: 4, rh: 5, color: BL });   // sleeve
+      blocks.push({ rx: 48, ry: 22, rw: 4, rh: 3, color: SK });   // hand
+      // Cape flare wider
+      blocks.push({ rx: 0, ry: 21, rw: 2, rh: 16, color: C2 });
+      blocks.push({ rx: 38, ry: 21, rw: 2, rh: 16, color: C2 });
     }
 
-    // -- HURT: red tint overlay via additional red blocks with alpha --
+    // ── HURT: red flash overlay ──
     if (player.state === 'hurt') {
-      ctx.globalAlpha = 0.3;
+      ctx.globalAlpha = 0.25;
       for (const b of blocks) {
-        if (b.color !== timerColor && b.color !== B) {
-          ctx.fillStyle = '#FF0000';
-          ctx.fillRect(px + b.rx, py + b.ry, b.rw, b.rh);
-        }
+        ctx.fillStyle = '#FF0000';
+        ctx.fillRect(px + b.rx, py + b.ry, b.rw, b.rh);
       }
       ctx.globalAlpha = 1;
     }
@@ -158,13 +224,13 @@ export class SpriteRenderer {
       ctx.fillRect(px + b.rx, py + b.ry, b.rw, b.rh);
     }
 
-    // -- BOOSTING: energy particles rising from body --
+    // ── BOOSTING: gold glow from badge and crown ──
     if (player.state === 'boosting') {
-      const t = Date.now() / 100;
-      for (let i = 0; i < 4; i++) {
-        const ex = px + 10 + (i * 6);
-        const ey = py - 4 - ((t + i * 1.5) % 3) * 6;
-        ctx.fillStyle = '#00FFFF';
+      const t = Date.now() / 120;
+      for (let i = 0; i < 5; i++) {
+        const ex = px + 14 + (i * 4);
+        const ey = py - 2 - ((t + i * 0.7) % 3) * 5;
+        ctx.fillStyle = '#FFD700';
         ctx.fillRect(ex, ey, 2, 2);
       }
     }

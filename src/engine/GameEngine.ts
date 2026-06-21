@@ -88,12 +88,12 @@ export class GameEngine {
     this.paused = false;
     this.ended = false;
 
-    // Player setup — Ultraman (40x56)
+    // Player setup — 国风像素角色 (40x60)
     this.player = {
       x: 60,
-      y: canvas.height * 0.8 - 56,
+      y: canvas.height * 0.8 - 60,
       width: 40,
-      height: 56,
+      height: 60,
       health: level.settings.playerHealth,
       maxHealth: level.settings.playerHealth,
       state: 'idle',
@@ -231,7 +231,7 @@ export class GameEngine {
           enemy.activeWordId = null;
         }
         this.player.health--;
-        this.particles.emit(this.player.x + 20, this.player.y + 28, {
+        this.particles.emit(this.player.x + 20, this.player.y + 30, {
           count: 8, color: '#e74c3c', speed: 60, life: 0.4, size: 3,
         });
         this.bus.emit('health:change', { current: this.player.health, max: this.player.maxHealth });
