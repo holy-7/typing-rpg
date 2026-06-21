@@ -5,11 +5,53 @@ import { SpriteRenderer } from './SpriteRenderer';
 import { WordManager } from './WordManager';
 import { EnemyController } from './EnemyController';
 import { ParticleSystem } from './ParticleSystem';
+import { ProjectileSystem } from './ProjectileSystem';
 import { CollisionDetector } from './CollisionDetector';
 import { calculateWPM, calculateAccuracy, calculateStars, calculateScore } from '../utils/wpmCalculator';
 import type {
-  LevelDef, GameStats, Player, EngineCommand,
+  LevelDef, GameStats, Player, EngineCommand, SkillType,
 } from '../types';
+
+// ── Skill Definitions ──
+interface SkillDef {
+  id: SkillType;
+  name: string;
+  damage: number;
+  projectileSpeed: number;
+  projectileWidth: number;
+  projectileHeight: number;
+  color: string;
+  hitParticles: { count: number; color: string; speed: number; life: number; size: number };
+  trailParticles: { interval: number; count: number; color: string; speed: number; life: number; size: number };
+  attackPoseDuration: number;
+}
+
+const SKILL_DEFS: Record<SkillType, SkillDef> = {
+  specium_beam: {
+    id: 'specium_beam',
+    name: 'Specium Beam',
+    damage: 1,
+    projectileSpeed: 420,
+    projectileWidth: 28,
+    projectileHeight: 10,
+    color: '#FFEE88',
+    hitParticles: { count: 14, color: '#FFD700', speed: 120, life: 0.55, size: 4 },
+    trailParticles: { interval: 0.03, count: 2, color: '#FFFACD', speed: 20, life: 0.2, size: 2 },
+    attackPoseDuration: 0.35,
+  },
+  ultra_slash: {
+    id: 'ultra_slash',
+    name: 'Ultra Slash',
+    damage: 2,
+    projectileSpeed: 340,
+    projectileWidth: 18,
+    projectileHeight: 18,
+    color: '#FF6666',
+    hitParticles: { count: 10, color: '#FF4444', speed: 90, life: 0.4, size: 3 },
+    trailParticles: { interval: 0.04, count: 3, color: '#FFAAAA', speed: 30, life: 0.15, size: 1.5 },
+    attackPoseDuration: 0.28,
+  },
+};
 
 export class GameEngine {
   // Sub-modules
@@ -19,6 +61,7 @@ export class GameEngine {
   wordMgr!: WordManager;
   enemies = new EnemyController();
   particles = new ParticleSystem();
+  projectiles = new ProjectileSystem();
   private loop!: GameLoop;
   private player!: Player;
   private level!: LevelDef;
@@ -33,20 +76,24 @@ export class GameEngine {
 
   private elapsedTime = 0;
   private wordTimer = 0;
+  private canvasW = 0;
+  private canvasH = 0;
 
   init(canvas: HTMLCanvasElement, level: LevelDef, wordBank: string[]): void {
     this.level = level;
     this.renderer.init(canvas);
+    this.canvasW = canvas.width;
+    this.canvasH = canvas.height;
     this.wordMgr = new WordManager(wordBank);
     this.paused = false;
     this.ended = false;
 
-    // Player setup
+    // Player setup — Ultraman (40x56)
     this.player = {
       x: 60,
-      y: canvas.height * 0.8 - 48,
-      width: 32,
-      height: 48,
+      y: canvas.height * 0.8 - 56,
+      width: 40,
+      height: 56,
       health: level.settings.playerHealth,
       maxHealth: level.settings.playerHealth,
       state: 'idle',
@@ -69,29 +116,32 @@ export class GameEngine {
     if (buffer.length > 0) {
       const result = this.wordMgr.processInput(buffer);
       if (result.matched) {
-        // Word completed!
+        // Word completed — fire skill projectile!
         this.bus.emit('word:wrong', { word: '', input: '' }); // clear HUD active word
         const enemy = this.enemies.getEnemies().find((e) => e.activeWordId === result.matched!.id);
         if (enemy) {
-          // Reset activeWordId so enemy can receive a new word
           enemy.activeWordId = null;
           this.stats.wordsTyped++;
           this.stats.combo++;
           if (this.stats.combo > this.stats.maxCombo) {
             this.stats.maxCombo = this.stats.combo;
           }
-          const damaged = this.enemies.damageEnemy(enemy.id, 1);
-          if (damaged?.defeated) {
-            this.particles.emit(enemy.x + enemy.width / 2, enemy.y + enemy.height / 2, {
-              count: 12, color: '#FFD700', speed: 80, life: 0.5, size: 4,
-            });
-          } else {
-            this.particles.emit(enemy.x + enemy.width / 2, enemy.y, {
-              count: 5, color: '#fff', speed: 40, life: 0.3, size: 2,
-            });
-          }
+          // Select skill: Ultra Slash at combo 5+
+          const skillType: SkillType = this.stats.combo >= 5 ? 'ultra_slash' : 'specium_beam';
+          const def = SKILL_DEFS[skillType];
+          // Spawn projectile from player toward enemy
+          const originX = this.player.x + this.player.width;
+          const originY = this.player.y + this.player.height * 0.4;
+          const targetX = enemy.x + enemy.width / 2;
+          const targetY = enemy.y + enemy.height / 2;
+          this.projectiles.spawn(
+            skillType, originX, originY, enemy.id,
+            targetX, targetY, def.projectileSpeed, def.damage,
+            def.color, def.projectileWidth, def.projectileHeight,
+          );
+          // Attack pose
           this.player.state = 'attacking';
-          this.player.stateTimer = 0.15;
+          this.player.stateTimer = def.attackPoseDuration;
         }
         this.stats.correctKeystrokes += result.matched.word.length;
         this.stats.totalKeystrokes += result.matched.word.length;
@@ -158,7 +208,7 @@ export class GameEngine {
       if (CollisionDetector.reachedLine(enemy, this.player.x + this.player.width)) {
         enemy.reachedPlayer = true;
         this.player.health--;
-        this.particles.emit(this.player.x + 16, this.player.y + 24, {
+        this.particles.emit(this.player.x + 20, this.player.y + 28, {
           count: 8, color: '#e74c3c', speed: 60, life: 0.4, size: 3,
         });
         this.bus.emit('health:change', { current: this.player.health, max: this.player.maxHealth });
@@ -167,6 +217,40 @@ export class GameEngine {
 
     // 6. Update particles
     this.particles.update(dt);
+
+    // 6.5 Update projectiles & check collisions
+    this.projectiles.update(dt);
+    for (const p of this.projectiles.getProjectiles()) {
+      const def = SKILL_DEFS[p.skillType];
+      // Trail particles along flight path
+      if (p.trailTimer >= def.trailParticles.interval) {
+        p.trailTimer = 0;
+        this.particles.emit(p.x, p.y, def.trailParticles);
+      }
+      // Check collision with target enemy
+      const target = this.enemies.getEnemies().find((e) => e.id === p.targetEnemyId);
+      if (target && !target.defeated && CollisionDetector.aabb(
+        { x: p.x - p.width / 2, y: p.y - p.height / 2, width: p.width, height: p.height },
+        { x: target.x, y: target.y, width: target.width, height: target.height },
+      )) {
+        // Hit! Apply damage
+        const damaged = this.enemies.damageEnemy(target.id, p.damage);
+        if (damaged?.defeated) {
+          this.particles.emit(target.x + target.width / 2, target.y + target.height / 2, {
+            count: 16, color: '#FFD700', speed: 140, life: 0.6, size: 5,
+          });
+        } else {
+          this.particles.emit(target.x + target.width / 2, target.y, def.hitParticles);
+        }
+        this.projectiles.removeProjectile(p.id);
+      } else if (
+        p.x > this.canvasW + 60 || p.x < -60 ||
+        p.y < -60 || p.y > this.canvasH + 60
+      ) {
+        // Off-screen cleanup
+        this.projectiles.removeProjectile(p.id);
+      }
+    }
 
     // 7. Update player state timer
     if (this.player.stateTimer > 0) {
@@ -185,6 +269,10 @@ export class GameEngine {
       }
     }
     this.renderer.drawPlayer(this.player);
+    // Draw skill projectiles
+    for (const p of this.projectiles.getProjectiles()) {
+      this.renderer.drawProjectile(p);
+    }
     for (const aw of this.wordMgr.getActiveWords()) {
       this.renderer.drawWord(aw);
     }
@@ -282,6 +370,7 @@ export class GameEngine {
     this.input.detach();
     this.bus.removeAll();
     this.particles.clear();
+    this.projectiles.clear();
     this.enemies.clear();
     this.wordMgr.clearAll();
   }

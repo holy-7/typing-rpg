@@ -1,4 +1,4 @@
-import { Player, Enemy, ActiveWord, Particle, Obstacle, Opponent } from '../types';
+import { Player, Enemy, ActiveWord, Particle, Obstacle, Opponent, Projectile } from '../types';
 
 const COLORS: Record<string, string> = {
   slime: '#4ecb71',
@@ -71,17 +71,103 @@ export class SpriteRenderer {
 
   drawPlayer(player: Player): void {
     const { ctx } = this;
-    const color = player.state === 'attacking' ? '#e74c3c' :
-                   player.state === 'hurt' ? '#ff0' :
-                   player.state === 'boosting' ? '#2ecc71' :
-                   COLORS.player;
-    ctx.fillStyle = color;
-    ctx.fillRect(player.x, player.y, player.width, player.height);
-    // Pixel eyes
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(player.x + 4, player.y + 6, 4, 4);
-    ctx.fillStyle = '#000';
-    ctx.fillRect(player.x + 6, player.y + 8, 2, 2);
+    const px = player.x;
+    const py = player.y;
+
+    // Color timer blink when hurt (150ms cycle)
+    const timerBlink = Math.floor(Date.now() / 150) % 2 === 0;
+    const timerColor = player.state === 'hurt' && timerBlink ? '#FF0000'
+      : player.state === 'boosting' ? '#00FFFF'
+      : '#00BFFF';
+
+    // Define Ultraman pixel blocks: {rx, ry, rw, rh, color} relative to (px, py)
+    const S = '#E8E8E8'; // Silver
+    const R = '#E83020'; // Red
+    const Y = '#FFD700'; // Yellow eyes
+    const B = '#111111'; // Black (outline/pupil)
+
+    // Build block list
+    const blocks: { rx: number; ry: number; rw: number; rh: number; color: string }[] = [];
+
+    // -- HEAD CREST (silver fin) --
+    blocks.push({ rx: 16, ry: 0, rw: 8, rh: 3, color: S });
+    blocks.push({ rx: 14, ry: 3, rw: 12, rh: 2, color: S });
+
+    // -- HEAD --
+    blocks.push({ rx: 12, ry: 5, rw: 4, rh: 8, color: S });  // left silver
+    blocks.push({ rx: 24, ry: 5, rw: 4, rh: 8, color: S });  // right silver
+    blocks.push({ rx: 16, ry: 5, rw: 8, rh: 8, color: R });  // center red
+
+    // Eyes (yellow ovals → two rects)
+    blocks.push({ rx: 13, ry: 8, rw: 3, rh: 2, color: Y });  // left eye
+    blocks.push({ rx: 24, ry: 8, rw: 3, rh: 2, color: Y });  // right eye
+
+    // -- NECK --
+    blocks.push({ rx: 15, ry: 13, rw: 10, rh: 3, color: S });
+
+    // -- SHOULDERS --
+    blocks.push({ rx: 8, ry: 16, rw: 24, rh: 3, color: S });
+
+    // -- UPPER TORSO --
+    blocks.push({ rx: 13, ry: 19, rw: 14, rh: 4, color: R });
+    blocks.push({ rx: 15, ry: 19, rw: 10, rh: 4, color: S });  // silver chest stripe
+
+    // Color Timer (round indicator on chest)
+    blocks.push({ rx: 17, ry: 23, rw: 6, rh: 5, color: timerColor });
+    blocks.push({ rx: 18, ry: 24, rw: 4, rh: 3, color: B });  // inner dark
+
+    // -- LOWER TORSO --
+    blocks.push({ rx: 13, ry: 28, rw: 14, rh: 5, color: R });
+
+    // -- BELT --
+    blocks.push({ rx: 12, ry: 33, rw: 16, rh: 2, color: S });
+
+    // -- LEGS --
+    blocks.push({ rx: 13, ry: 35, rw: 6, rh: 10, color: R });  // left leg
+    blocks.push({ rx: 21, ry: 35, rw: 6, rh: 10, color: R });  // right leg
+
+    // -- BOOTS --
+    blocks.push({ rx: 12, ry: 45, rw: 8, rh: 4, color: S });   // left boot
+    blocks.push({ rx: 20, ry: 45, rw: 8, rh: 4, color: S });   // right boot
+
+    // -- ATTACKING: extended arms (Specium Ray pose) --
+    if (player.state === 'attacking') {
+      // Left arm braced
+      blocks.push({ rx: 2, ry: 17, rw: 6, rh: 4, color: S });
+      blocks.push({ rx: 0, ry: 14, rw: 3, rh: 7, color: R });
+      // Right arm extended forward (beam pose)
+      blocks.push({ rx: 38, ry: 17, rw: 16, rh: 4, color: S });
+      blocks.push({ rx: 52, ry: 15, rw: 8, rh: 6, color: R });
+    }
+
+    // -- HURT: red tint overlay via additional red blocks with alpha --
+    if (player.state === 'hurt') {
+      ctx.globalAlpha = 0.3;
+      for (const b of blocks) {
+        if (b.color !== timerColor && b.color !== B) {
+          ctx.fillStyle = '#FF0000';
+          ctx.fillRect(px + b.rx, py + b.ry, b.rw, b.rh);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // Draw all blocks
+    for (const b of blocks) {
+      ctx.fillStyle = b.color;
+      ctx.fillRect(px + b.rx, py + b.ry, b.rw, b.rh);
+    }
+
+    // -- BOOSTING: energy particles rising from body --
+    if (player.state === 'boosting') {
+      const t = Date.now() / 100;
+      for (let i = 0; i < 4; i++) {
+        const ex = px + 10 + (i * 6);
+        const ey = py - 4 - ((t + i * 1.5) % 3) * 6;
+        ctx.fillStyle = '#00FFFF';
+        ctx.fillRect(ex, ey, 2, 2);
+      }
+    }
   }
 
   drawEnemy(enemy: Enemy): void {
@@ -155,6 +241,47 @@ export class SpriteRenderer {
       ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
     }
     ctx.globalAlpha = 1;
+  }
+
+  drawProjectile(p: Projectile): void {
+    const { ctx } = this;
+    if (p.skillType === 'specium_beam') {
+      // Outer glow
+      ctx.globalAlpha = 0.25;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x - p.width * 0.6, p.y - p.height * 1.8, p.width * 1.6, p.height * 3.6);
+      // Colored envelope
+      ctx.globalAlpha = 0.6;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x - p.width * 0.3, p.y - p.height * 0.5, p.width, p.height);
+      // White-hot core
+      ctx.globalAlpha = 0.95;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(p.x - p.width * 0.15, p.y - p.height * 0.25, p.width * 0.7, p.height * 0.5);
+      ctx.globalAlpha = 1;
+    } else if (p.skillType === 'ultra_slash') {
+      const cx = p.x;
+      const cy = p.y;
+      const r = p.width / 2;
+      // Outer spinning ring (approximated as solid circle with glow)
+      ctx.globalAlpha = 0.3;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.4, 0, Math.PI * 2);
+      ctx.fill();
+      // Main disk
+      ctx.globalAlpha = 0.8;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      // Inner bright core
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.35, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   drawHUDIndicator(x: number, y: number, text: string, color = '#fff'): void {

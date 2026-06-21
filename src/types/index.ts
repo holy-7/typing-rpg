@@ -67,6 +67,25 @@ export interface Opponent {
   height: number;
 }
 
+// ── Skill & Projectile ──
+export type SkillType = 'specium_beam' | 'ultra_slash';
+
+export interface Projectile {
+  id: string;
+  skillType: SkillType;
+  x: number;
+  y: number;
+  targetEnemyId: string;
+  vx: number;
+  vy: number;
+  speed: number;
+  width: number;
+  height: number;
+  damage: number;
+  color: string;
+  trailTimer: number;
+}
+
 // ── Level Config ──
 export interface WinCondition {
   type: 'defeatAll' | 'catchThief' | 'reachDistance' | 'survive';
