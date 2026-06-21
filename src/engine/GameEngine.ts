@@ -96,20 +96,20 @@ export class GameEngine {
           this.player.state = 'attacking';
           this.player.stateTimer = 0.15;
         }
+        this.stats.correctKeystrokes += result.matched.word.length;
+        this.stats.totalKeystrokes += result.matched.word.length;
         this.input.clearBuffer();
       } else if (result.wrong) {
         this.stats.combo = 0;
+        this.bus.emit('word:wrong', { word: '', input: buffer });
         this.player.state = 'hurt';
         this.player.stateTimer = 0.1;
+        this.stats.totalKeystrokes += buffer.length;
         this.input.clearBuffer();
       } else {
         // Partial match -- keep buffer
       }
     }
-
-    // Count keystrokes
-    this.stats.correctKeystrokes += buffer.length; // simplified: all buffer chars were correct matches
-    this.stats.totalKeystrokes += buffer.length;
 
     // 3. Update enemies
     this.enemies.update(dt, this.level.settings.enemySpeed);
@@ -135,6 +135,7 @@ export class GameEngine {
           word
         );
         needsWord.activeWordId = aw.id;
+        this.bus.emit('word:active', { word: aw.word, progress: 0, targetId: needsWord.id });
       }
     }
 
