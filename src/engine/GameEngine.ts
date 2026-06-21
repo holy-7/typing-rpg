@@ -171,6 +171,17 @@ export class GameEngine {
     // 3. Update enemies
     this.enemies.update(dt, this.level.settings.enemySpeed);
 
+    // 3.5 Emit frontmost enemy's word to HUD
+    const frontmost = this.enemies.getEnemies()
+      .filter((e) => !e.defeated && !e.reachedPlayer && e.activeWordId !== null)
+      .sort((a, b) => a.x - b.x)[0]; // smallest x = closest to player
+    if (frontmost?.activeWordId) {
+      const fw = this.wordMgr.getActiveWords().find((w) => w.id === frontmost.activeWordId);
+      if (fw) {
+        this.bus.emit('word:active', { word: fw.word, progress: fw.progress, targetId: frontmost.id });
+      }
+    }
+
     // 4. Spawn words on enemies that need them
     this.wordTimer += dt;
     const wordInterval = this.level.settings.wordInterval / 1000;
