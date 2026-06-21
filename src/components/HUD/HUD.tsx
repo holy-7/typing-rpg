@@ -11,7 +11,7 @@ interface HUDProps {
   progressMax: number;
 }
 
-export function HUD({ health, maxHealth, wpm, accuracy, combo, score, progress, progressMax }: HUDProps) {
+export function HUD({ health, maxHealth, wpm, combo, score }: HUDProps) {
   return (
     <div className={styles.hud}>
       <div className={styles.topBar}>
