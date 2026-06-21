@@ -12,6 +12,7 @@ export class InputHandler {
   }
 
   attach(): void {
+    if (this.onKeyDown) return; // already attached
     this.onKeyDown = (e: KeyboardEvent) => {
       if (e.key.length === 1 && VALID_KEYS.test(e.key)) {
         this.buffer += e.key.toLowerCase();
