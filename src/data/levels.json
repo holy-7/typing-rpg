@@ -1,0 +1,103 @@
+{
+  "worlds": [
+    {
+      "id": "forest",
+      "name": "Forest World",
+      "icon": "🦖",
+      "theme": "monster",
+      "levels": [
+        {
+          "id": "forest-1", "name": "Into the Woods", "mode": "monster", "difficulty": 1,
+          "settings": { "wordMinLen": 3, "wordMaxLen": 4, "wordInterval": 4000, "maxActiveWords": 1, "enemySpeed": 0.6, "playerHealth": 5, "timeLimit": 90, "winCondition": { "type": "defeatAll", "count": 6 } },
+          "enemies": [{ "type": "slime", "count": 6, "hp": 1 }]
+        },
+        {
+          "id": "forest-2", "name": "Goblin Camp", "mode": "monster", "difficulty": 1,
+          "settings": { "wordMinLen": 3, "wordMaxLen": 5, "wordInterval": 3500, "maxActiveWords": 2, "enemySpeed": 0.7, "playerHealth": 5, "timeLimit": 100, "winCondition": { "type": "defeatAll", "count": 8 } },
+          "enemies": [{ "type": "slime", "count": 4, "hp": 1 }, { "type": "goblin", "count": 4, "hp": 2 }]
+        },
+        {
+          "id": "forest-3", "name": "Dark Cavern", "mode": "monster", "difficulty": 2,
+          "settings": { "wordMinLen": 4, "wordMaxLen": 5, "wordInterval": 3000, "maxActiveWords": 2, "enemySpeed": 0.8, "playerHealth": 5, "timeLimit": 110, "winCondition": { "type": "defeatAll", "count": 8 } },
+          "enemies": [{ "type": "bat", "count": 3, "hp": 1 }, { "type": "goblin", "count": 3, "hp": 2 }, { "type": "boss_troll", "count": 1, "hp": 4 }]
+        },
+        {
+          "id": "forest-4", "name": "Troll Bridge", "mode": "monster", "difficulty": 2,
+          "settings": { "wordMinLen": 4, "wordMaxLen": 6, "wordInterval": 2800, "maxActiveWords": 2, "enemySpeed": 0.9, "playerHealth": 4, "timeLimit": 120, "winCondition": { "type": "defeatAll", "count": 9 } },
+          "enemies": [{ "type": "goblin", "count": 4, "hp": 2 }, { "type": "boss_troll", "count": 2, "hp": 4 }]
+        },
+        {
+          "id": "forest-5", "name": "Dragon's Lair", "mode": "monster", "difficulty": 3,
+          "settings": { "wordMinLen": 5, "wordMaxLen": 7, "wordInterval": 2500, "maxActiveWords": 3, "enemySpeed": 1.0, "playerHealth": 3, "timeLimit": 150, "winCondition": { "type": "defeatAll", "count": 5 } },
+          "enemies": [{ "type": "bat", "count": 2, "hp": 1 }, { "type": "boss_troll", "count": 3, "hp": 5 }]
+        }
+      ]
+    },
+    {
+      "id": "city",
+      "name": "City Chase",
+      "icon": "🏃",
+      "theme": "chase",
+      "levels": [
+        {
+          "id": "city-1", "name": "Market Heist", "mode": "chase", "difficulty": 2,
+          "settings": { "wordMinLen": 4, "wordMaxLen": 5, "wordInterval": 3000, "maxActiveWords": 2, "enemySpeed": 0.8, "playerHealth": 5, "timeLimit": 60, "winCondition": { "type": "catchThief", "count": 1 } },
+          "enemies": [{ "type": "thief", "count": 1, "hp": 3 }]
+        },
+        {
+          "id": "city-2", "name": "Rooftop Run", "mode": "chase", "difficulty": 2,
+          "settings": { "wordMinLen": 4, "wordMaxLen": 6, "wordInterval": 2500, "maxActiveWords": 2, "enemySpeed": 1.0, "playerHealth": 5, "timeLimit": 60, "winCondition": { "type": "catchThief", "count": 1 } },
+          "enemies": [{ "type": "thief", "count": 1, "hp": 4 }]
+        },
+        {
+          "id": "city-3", "name": "Harbor Escape", "mode": "chase", "difficulty": 3,
+          "settings": { "wordMinLen": 5, "wordMaxLen": 7, "wordInterval": 2200, "maxActiveWords": 3, "enemySpeed": 1.1, "playerHealth": 4, "timeLimit": 60, "winCondition": { "type": "catchThief", "count": 1 } },
+          "enemies": [{ "type": "thief", "count": 1, "hp": 5 }]
+        },
+        {
+          "id": "city-4", "name": "Alley Ambush", "mode": "chase", "difficulty": 3,
+          "settings": { "wordMinLen": 5, "wordMaxLen": 7, "wordInterval": 2000, "maxActiveWords": 3, "enemySpeed": 1.2, "playerHealth": 4, "timeLimit": 60, "winCondition": { "type": "catchThief", "count": 1 } },
+          "enemies": [{ "type": "thief", "count": 1, "hp": 6 }]
+        },
+        {
+          "id": "city-5", "name": "Kingpin Showdown", "mode": "chase", "difficulty": 4,
+          "settings": { "wordMinLen": 6, "wordMaxLen": 8, "wordInterval": 1800, "maxActiveWords": 4, "enemySpeed": 1.3, "playerHealth": 3, "timeLimit": 60, "winCondition": { "type": "catchThief", "count": 1 } },
+          "enemies": [{ "type": "thief", "count": 1, "hp": 8 }]
+        }
+      ]
+    },
+    {
+      "id": "desert",
+      "name": "Desert Race",
+      "icon": "🏎️",
+      "theme": "racing",
+      "levels": [
+        {
+          "id": "desert-1", "name": "Dune Dash", "mode": "racing", "difficulty": 3,
+          "settings": { "wordMinLen": 5, "wordMaxLen": 6, "wordInterval": 2500, "maxActiveWords": 2, "enemySpeed": 0.8, "playerHealth": 5, "timeLimit": 60, "winCondition": { "type": "reachDistance", "distance": 1000 } },
+          "enemies": [{ "type": "rock", "count": 5, "hp": 1 }]
+        },
+        {
+          "id": "desert-2", "name": "Canyon Run", "mode": "racing", "difficulty": 3,
+          "settings": { "wordMinLen": 5, "wordMaxLen": 7, "wordInterval": 2200, "maxActiveWords": 2, "enemySpeed": 0.9, "playerHealth": 5, "timeLimit": 60, "winCondition": { "type": "reachDistance", "distance": 1200 } },
+          "enemies": [{ "type": "rock", "count": 4, "hp": 1 }, { "type": "cactus", "count": 3, "hp": 1 }]
+        },
+        {
+          "id": "desert-3", "name": "Oasis Sprint", "mode": "racing", "difficulty": 4,
+          "settings": { "wordMinLen": 6, "wordMaxLen": 7, "wordInterval": 2000, "maxActiveWords": 3, "enemySpeed": 1.0, "playerHealth": 4, "timeLimit": 60, "winCondition": { "type": "reachDistance", "distance": 1500 } },
+          "enemies": [{ "type": "rock", "count": 3, "hp": 1 }, { "type": "cactus", "count": 4, "hp": 1 }, { "type": "opponent_car", "count": 1, "hp": 3 }]
+        },
+        {
+          "id": "desert-4", "name": "Sandstorm", "mode": "racing", "difficulty": 4,
+          "settings": { "wordMinLen": 6, "wordMaxLen": 8, "wordInterval": 1800, "maxActiveWords": 3, "enemySpeed": 1.1, "playerHealth": 4, "timeLimit": 60, "winCondition": { "type": "reachDistance", "distance": 1800 } },
+          "enemies": [{ "type": "rock", "count": 6, "hp": 1 }, { "type": "cactus", "count": 4, "hp": 1 }]
+        },
+        {
+          "id": "desert-5", "name": "Grand Prix", "mode": "racing", "difficulty": 5,
+          "settings": { "wordMinLen": 7, "wordMaxLen": 9, "wordInterval": 1600, "maxActiveWords": 4, "enemySpeed": 1.2, "playerHealth": 3, "timeLimit": 60, "winCondition": { "type": "reachDistance", "distance": 2000 } },
+          "enemies": [{ "type": "rock", "count": 5, "hp": 1 }, { "type": "cactus", "count": 5, "hp": 1 }, { "type": "opponent_car", "count": 3, "hp": 4 }]
+        }
+      ]
+    }
+  ]
+}
