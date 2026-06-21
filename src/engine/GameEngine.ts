@@ -100,8 +100,9 @@ export class GameEngine {
       stateTimer: 0,
     };
 
-    // Enemies
-    this.enemies.init(level.enemies, canvas.width, canvas.height);
+    // Enemies — spawn interval = 1.5× word interval so enemies don't pile up
+    const spawnInterval = level.settings.wordInterval * 1.5;
+    this.enemies.init(level.enemies, canvas.width, canvas.height, spawnInterval);
 
     this.loop = new GameLoop((dt) => this.frame(dt));
   }

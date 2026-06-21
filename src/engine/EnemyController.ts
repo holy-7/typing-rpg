@@ -24,7 +24,7 @@ export class EnemyController {
   private canvasH = 0;
   private spawnX = 0;
 
-  init(configs: EnemyConfig[], canvasW: number, canvasH: number): void {
+  init(configs: EnemyConfig[], canvasW: number, canvasH: number, spawnIntervalMs = 3000): void {
     // Expand each config by its count field so we spawn the right number of enemies
     this.spawnQueue = [];
     for (const config of configs) {
@@ -34,6 +34,7 @@ export class EnemyController {
     }
     this.enemies = [];
     this.spawnTimer = 0;
+    this.spawnInterval = spawnIntervalMs / 1000; // convert ms to seconds
     this.canvasH = canvasH;
     this.spawnX = canvasW;
   }
