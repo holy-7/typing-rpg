@@ -43,6 +43,8 @@ export function useGameEngine(
   const startGame = useCallback(async () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    // Destroy any existing engine before creating a new one to prevent leaks
+    engineRef.current?.destroy();
     const wordBank = await loadWordBank(level.difficulty);
     const engine = new GameEngine();
     engine.init(canvas, level, wordBank);

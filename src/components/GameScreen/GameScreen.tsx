@@ -39,7 +39,8 @@ export function GameScreen() {
       return;
     }
     setCurrentLevel(level.id);
-    // Start game immediately when component mounts
+    // Destroy any existing engine from a previous level before starting fresh
+    quitGame();
     const timer = setTimeout(() => startGame(), 100);
     return () => clearTimeout(timer);
   }, [levelId]);
