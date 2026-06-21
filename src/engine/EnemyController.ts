@@ -1,0 +1,90 @@
+import { Enemy, EnemyConfig } from '../types';
+
+let _eid = 0;
+function eid(): string {
+  return `enemy_${++_eid}`;
+}
+
+const ENEMY_DEFS: Record<string, Omit<Enemy, 'id' | 'activeWordId' | 'defeated' | 'reachedPlayer'>> = {
+  slime: { type: 'slime', hp: 1, maxHp: 1, x: 0, y: 0, speed: 40, width: 24, height: 24 },
+  goblin: { type: 'goblin', hp: 2, maxHp: 2, x: 0, y: 0, speed: 30, width: 28, height: 32 },
+  boss_troll: { type: 'boss_troll', hp: 5, maxHp: 5, x: 0, y: 0, speed: 20, width: 48, height: 56 },
+  bat: { type: 'bat', hp: 1, maxHp: 1, x: 0, y: 0, speed: 60, width: 20, height: 16 },
+};
+
+export class EnemyController {
+  private enemies: Enemy[] = [];
+  private spawnQueue: EnemyConfig[] = [];
+  private spawnTimer = 0;
+  private spawnInterval = 3;
+  private canvasW = 0;
+  private canvasH = 0;
+  private spawnX = 0;
+
+  init(configs: EnemyConfig[], canvasW: number, canvasH: number): void {
+    this.spawnQueue = [...configs];
+    this.enemies = [];
+    this.spawnTimer = 0;
+    this.canvasW = canvasW;
+    this.canvasH = canvasH;
+    this.spawnX = canvasW;
+  }
+
+  update(dt: number, speedMultiplier = 1): void {
+    // Move existing enemies
+    for (const enemy of this.enemies) {
+      if (enemy.defeated || enemy.reachedPlayer) continue;
+      enemy.x -= enemy.speed * speedMultiplier * dt;
+    }
+
+    // Spawn new enemies
+    this.spawnTimer += dt;
+    if (this.spawnTimer >= this.spawnInterval && this.spawnQueue.length > 0) {
+      this.spawnTimer = 0;
+      const config = this.spawnQueue.shift()!;
+      const def = ENEMY_DEFS[config.type];
+      if (!def) return;
+      const groundY = this.canvasH * 0.8 - def.height;
+      const enemy: Enemy = {
+        ...def,
+        hp: config.hp,
+        maxHp: config.hp,
+        id: eid(),
+        x: this.spawnX,
+        y: def.type === 'bat' ? groundY - 60 : groundY,
+        defeated: false,
+        reachedPlayer: false,
+        activeWordId: null,
+      };
+      this.enemies.push(enemy);
+    }
+  }
+
+  getEnemies(): Enemy[] {
+    return this.enemies;
+  }
+
+  getActiveCount(): number {
+    return this.enemies.filter((e) => !e.defeated && !e.reachedPlayer).length;
+  }
+
+  allDefeated(): boolean {
+    return this.spawnQueue.length === 0 && this.getActiveCount() === 0;
+  }
+
+  damageEnemy(id: string, damage: number): Enemy | null {
+    const enemy = this.enemies.find((e) => e.id === id);
+    if (!enemy || enemy.defeated) return null;
+    enemy.hp -= damage;
+    if (enemy.hp <= 0) {
+      enemy.hp = 0;
+      enemy.defeated = true;
+    }
+    return enemy;
+  }
+
+  clear(): void {
+    this.enemies = [];
+    this.spawnQueue = [];
+  }
+}
