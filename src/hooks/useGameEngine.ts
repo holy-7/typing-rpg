@@ -34,7 +34,7 @@ export function useGameEngine(
         setHealth(event.data.current, event.data.max);
         break;
       case 'word:active':
-        setActiveWord(event.data as { word: string; progress: number; targetId: string });
+        setActiveWord(event.data as { word: string; progress: number; targetId: string; translation?: string });
         break;
       case 'word:wrong':
         setActiveWord(null);

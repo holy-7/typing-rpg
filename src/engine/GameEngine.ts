@@ -8,6 +8,11 @@ import { ParticleSystem } from './ParticleSystem';
 import { ProjectileSystem } from './ProjectileSystem';
 import { CollisionDetector } from './CollisionDetector';
 import { calculateWPM, calculateAccuracy, calculateStars, calculateScore } from '../utils/wpmCalculator';
+import wordTranslations from '../data/word-translations.json';
+
+const WL = wordTranslations as Record<string, string>;
+function tr(word: string): string { return WL[word] || ''; }
+
 import type {
   LevelDef, GameStats, Player, EngineCommand, SkillType,
 } from '../types';
@@ -163,6 +168,7 @@ export class GameEngine {
             word: partialWord.word,
             progress: partialWord.progress,
             targetId: partialWord.targetId,
+            translation: tr(partialWord.word),
           });
         }
       }
@@ -178,7 +184,7 @@ export class GameEngine {
     if (frontmost?.activeWordId) {
       const fw = this.wordMgr.getActiveWords().find((w) => w.id === frontmost.activeWordId);
       if (fw) {
-        this.bus.emit('word:active', { word: fw.word, progress: fw.progress, targetId: frontmost.id });
+        this.bus.emit('word:active', { word: fw.word, progress: fw.progress, targetId: frontmost.id, translation: tr(fw.word) });
       }
     }
 
@@ -207,7 +213,7 @@ export class GameEngine {
           word
         );
         needsWord.activeWordId = aw.id;
-        this.bus.emit('word:active', { word: aw.word, progress: 0, targetId: needsWord.id });
+        this.bus.emit('word:active', { word: aw.word, progress: 0, targetId: needsWord.id, translation: tr(aw.word) });
       }
     }
 

@@ -85,6 +85,19 @@
   animation: blink 0.8s step-end infinite;
 }
 
+.wordRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.translation {
+  font-size: 14px;
+  color: #aaa;
+  margin-top: 4px;
+  text-align: center;
+}
+
 @keyframes blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0; }

@@ -10,7 +10,7 @@ interface HUDProps {
   score: number;
   progress: number;
   progressMax: number;
-  activeWord?: { word: string; progress: number; targetId: string } | null;
+  activeWord?: { word: string; progress: number; targetId: string; translation?: string } | null;
 }
 
 export function HUD({ health, maxHealth, wpm, combo, score, activeWord }: HUDProps) {
@@ -38,10 +38,15 @@ export function HUD({ health, maxHealth, wpm, combo, score, activeWord }: HUDPro
       )}
       {activeWord && (
         <div className={styles.inputHint}>
-          <span className={styles.prompt}>{'>'} </span>
-          <span className={styles.typed}>{activeWord.word.slice(0, activeWord.progress)}</span>
-          <span className={styles.remaining}>{activeWord.word.slice(activeWord.progress)}</span>
-          <span className={styles.cursor}>_</span>
+          <div className={styles.wordRow}>
+            <span className={styles.prompt}>{'>'} </span>
+            <span className={styles.typed}>{activeWord.word.slice(0, activeWord.progress)}</span>
+            <span className={styles.remaining}>{activeWord.word.slice(activeWord.progress)}</span>
+            <span className={styles.cursor}>_</span>
+          </div>
+          {activeWord.translation && (
+            <div className={styles.translation}>{activeWord.translation}</div>
+          )}
         </div>
       )}
     </div>

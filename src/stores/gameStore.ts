@@ -9,13 +9,13 @@ interface GameState {
   stats: GameStats;
   health: number;
   maxHealth: number;
-  activeWord: { word: string; progress: number; targetId: string } | null;
+  activeWord: { word: string; progress: number; targetId: string; translation?: string } | null;
   endData: { wpm: number; accuracy: number; stars: number; score: number; time: number; reason?: string; progress?: number } | null;
   setPhase: (phase: GamePhase) => void;
   setCurrentLevel: (id: string) => void;
   updateStats: (stats: GameStats) => void;
   setHealth: (health: number, maxHealth: number) => void;
-  setActiveWord: (word: { word: string; progress: number; targetId: string } | null) => void;
+  setActiveWord: (word: { word: string; progress: number; targetId: string; translation?: string } | null) => void;
   setEndData: (data: GameState['endData']) => void;
   reset: () => void;
 }
