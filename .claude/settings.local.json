@@ -16,7 +16,8 @@
       "Bash(bash \"C:\\\\Users\\\\Wo'n'de'r\\\\.claude\\\\plugins\\\\cache\\\\claude-plugins-official\\\\superpowers\\\\6.0.3\\\\skills\\\\subagent-driven-development\\\\scripts\\\\task-brief\" \"docs/superpowers/plans/2026-06-21-typing-rpg-plan.md\" 16)",
       "Bash(npm run *)",
       "Bash(git reset *)",
-      "mcp__plugin_playwright_playwright__browser_navigate"
+      "mcp__plugin_playwright_playwright__browser_navigate",
+      "Bash(git push *)"
     ]
   }
 }
