@@ -40,7 +40,7 @@ export function GameScreen() {
 
   const { startGame, pauseGame, resumeGame, quitGame, setSpeed } = useGameEngine(canvasRef, level!);
 
-  const SPEEDS = [0.5, 1, 1.5, 2];
+  const SPEEDS = [0.5, 1.5, 2, 3];
   const cycleSpeed = () => {
     const idx = SPEEDS.indexOf(speedMultiplier);
     const next = SPEEDS[(idx + 1) % SPEEDS.length];
@@ -92,7 +92,7 @@ export function GameScreen() {
             onClick={cycleSpeed}
             style={{
               position: 'absolute',
-              top: 10,
+              top: 40,
               right: 16,
               zIndex: 20,
               fontFamily: "'Press Start 2P', monospace",
