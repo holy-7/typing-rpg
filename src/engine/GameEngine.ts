@@ -83,6 +83,7 @@ export class GameEngine {
   private wordTimer = 0;
   private canvasW = 0;
   private canvasH = 0;
+  private speedMul = 1;
 
   init(canvas: HTMLCanvasElement, level: LevelDef, wordBank: string[]): void {
     this.level = level;
@@ -174,8 +175,8 @@ export class GameEngine {
       }
     }
 
-    // 3. Update enemies
-    this.enemies.update(dt, this.level.settings.enemySpeed);
+    // 3. Update enemies (speed = level base × player multiplier)
+    this.enemies.update(dt, this.level.settings.enemySpeed * this.speedMul);
 
     // 3.5 Emit frontmost enemy's word to HUD
     const frontmost = this.enemies.getEnemies()
@@ -364,6 +365,10 @@ export class GameEngine {
     } else {
       this.bus.emit('level:fail', { reason, progress: this.enemies.getEnemies().filter((e) => e.defeated).length });
     }
+  }
+
+  setSpeedMultiplier(n: number): void {
+    this.speedMul = n;
   }
 
   onCommand(cmd: EngineCommand): void {

@@ -10,12 +10,14 @@ interface GameState {
   health: number;
   maxHealth: number;
   activeWord: { word: string; progress: number; targetId: string; translation?: string } | null;
+  speedMultiplier: number;
   endData: { wpm: number; accuracy: number; stars: number; score: number; time: number; reason?: string; progress?: number } | null;
   setPhase: (phase: GamePhase) => void;
   setCurrentLevel: (id: string) => void;
   updateStats: (stats: GameStats) => void;
   setHealth: (health: number, maxHealth: number) => void;
   setActiveWord: (word: { word: string; progress: number; targetId: string; translation?: string } | null) => void;
+  setSpeedMultiplier: (n: number) => void;
   setEndData: (data: GameState['endData']) => void;
   reset: () => void;
 }
@@ -32,12 +34,14 @@ export const useGameStore = create<GameState>()((set) => ({
   health: 5,
   maxHealth: 5,
   activeWord: null,
+  speedMultiplier: 1,
   endData: null,
   setPhase: (phase) => set({ phase }),
-  setCurrentLevel: (id) => set({ currentLevelId: id, phase: 'idle', stats: { ...defaultStats }, health: 5, maxHealth: 5, activeWord: null, endData: null }),
+  setCurrentLevel: (id) => set({ currentLevelId: id, phase: 'idle', stats: { ...defaultStats }, health: 5, maxHealth: 5, activeWord: null, speedMultiplier: 1, endData: null }),
   updateStats: (stats) => set({ stats }),
   setHealth: (health, maxHealth) => set({ health, maxHealth }),
   setActiveWord: (activeWord) => set({ activeWord }),
+  setSpeedMultiplier: (speedMultiplier) => set({ speedMultiplier }),
   setEndData: (data) => set({ endData: data }),
-  reset: () => set({ phase: 'idle', currentLevelId: null, stats: { ...defaultStats }, health: 5, maxHealth: 5, activeWord: null, endData: null }),
+  reset: () => set({ phase: 'idle', currentLevelId: null, stats: { ...defaultStats }, health: 5, maxHealth: 5, activeWord: null, speedMultiplier: 1, endData: null }),
 }));

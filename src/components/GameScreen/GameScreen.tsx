@@ -29,14 +29,24 @@ export function GameScreen() {
   const health = useGameStore((s) => s.health);
   const maxHealth = useGameStore((s) => s.maxHealth);
   const activeWord = useGameStore((s) => s.activeWord);
+  const speedMultiplier = useGameStore((s) => s.speedMultiplier);
   const endData = useGameStore((s) => s.endData);
   const setCurrentLevel = useGameStore((s) => s.setCurrentLevel);
+  const setSpeedStore = useGameStore((s) => s.setSpeedMultiplier);
 
   const level: LevelDef | undefined = typedLevelsData.worlds
     .flatMap((w) => w.levels)
     .find((l) => l.id === levelId);
 
-  const { startGame, pauseGame, resumeGame, quitGame } = useGameEngine(canvasRef, level!);
+  const { startGame, pauseGame, resumeGame, quitGame, setSpeed } = useGameEngine(canvasRef, level!);
+
+  const SPEEDS = [0.5, 1, 1.5, 2];
+  const cycleSpeed = () => {
+    const idx = SPEEDS.indexOf(speedMultiplier);
+    const next = SPEEDS[(idx + 1) % SPEEDS.length];
+    setSpeed(next);
+    setSpeedStore(next);
+  };
 
   useEffect(() => {
     if (!level) {
@@ -77,7 +87,28 @@ export function GameScreen() {
         }}
       />
       {phase === 'playing' && (
-        <HUD
+        <>
+          <button
+            onClick={cycleSpeed}
+            style={{
+              position: 'absolute',
+              top: 10,
+              right: 16,
+              zIndex: 20,
+              fontFamily: "'Press Start 2P', monospace",
+              fontSize: 11,
+              padding: '6px 12px',
+              background: 'rgba(0,0,0,0.6)',
+              border: '2px solid #888',
+              color: speedMultiplier === 1 ? '#fff' : '#FFD700',
+              cursor: 'pointer',
+              borderRadius: 4,
+            }}
+            title="怪兽速度"
+          >
+            {speedMultiplier}x
+          </button>
+          <HUD
           health={health}
           maxHealth={maxHealth}
           wpm={stats.wpm}
@@ -87,6 +118,7 @@ export function GameScreen() {
           progressMax={0}
           activeWord={activeWord}
         />
+        </>
       )}
       {phase === 'paused' && (
         <PauseOverlay onResume={resumeGame} onQuit={() => { quitGame(); navigate('/select'); }} />

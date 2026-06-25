@@ -89,11 +89,15 @@ export function useGameEngine(
     setPhase('idle');
   }, [setPhase]);
 
+  const setSpeed = useCallback((n: number) => {
+    engineRef.current?.setSpeedMultiplier(n);
+  }, []);
+
   useEffect(() => {
     return () => {
       engineRef.current?.destroy();
     };
   }, []);
 
-  return { startGame, pauseGame, resumeGame, quitGame };
+  return { startGame, pauseGame, resumeGame, quitGame, setSpeed };
 }
